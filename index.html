@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Mecha Hand</title>
+
+<style>
+:root{
+  --bg:#0f172a;
+  --panel:#111827;
+  --line:rgba(148,163,184,.22);
+  --text:#e5e7eb;
+  --muted:#a6b0bf;
+
+  --blue:#3b82f6;
+  --red:#ef4444;
+  --green:#22c55e;
+  --amber:#f59e0b;
+  --pink:#fb7185;
+
+  --shadow:0 0 0 1px rgba(148,163,184,.18),0 18px 60px rgba(0,0,0,.45);
+  --shadowHover:0 0 0 1px rgba(148,163,184,.35),0 22px 70px rgba(0,0,0,.55);
+  --radius:18px;
+  --radius2:16px;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+
+body{
+  margin:0;
+  background:radial-gradient(1100px 650px at 20% 0%,#16224a 0%,var(--bg) 55%) fixed;
+  color:var(--text);
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.app{
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:14px;
+}
+
+h1{margin:0 0 2px}
+.muted{color:var(--muted); margin:0 0 10px; line-height:1.35}
+
+.row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+
+.btn{
+  padding:12px 16px;
+  border-radius:16px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.06);
+  color:var(--text);
+  cursor:pointer;
+  transition:transform .08s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.btn:hover{box-shadow:var(--shadowHover)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(#3b82f6,#2563eb);border-color:#3b82f6}
+.btn.danger{background:linear-gradient(#ef4444,#dc2626);border-color:#ef4444}
+.btn.ghost{background:rgba(255,255,255,.04)}
+.btn[disabled]{opacity:.5; cursor:not-allowed; box-shadow:none}
+
+.panel{
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.03));
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:12px;
+  box-shadow:var(--shadow);
+}
+
+/* SIDE-BY-SIDE */
+.board{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.board .panel{min-height:220px}
+
+.sideTitle{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+}
+
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:8px;
+  background:rgba(255,255,255,.04);
+}
+.barTop{
+  display:flex;
+  justify-content:space-between;
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:7px;
+}
+.track{
+  height:10px;
+  background:rgba(148,163,184,.18);
+  border-radius:999px;
+  overflow:hidden;
+}
+.fill{height:100%}
+
+/* Hand */
+.handPanel{
+  flex:1 1 auto;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+.handHeader{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+}
+.handHeaderLeft{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.pill{
+  font-size:12px;
+  padding:6px 10px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:var(--muted);
+}
+.pill strong{color:var(--text)}
+.pill .ok{color:#bbf7d0}
+.pill .warn{color:#fde68a}
+.pill .bad{color:#fecaca}
+
+/* Popup area inside hand panel */
+.popup{
+  display:none;
+  border:1px solid rgba(148,163,184,.22);
+  background:linear-gradient(180deg,rgba(2,6,23,.55),rgba(2,6,23,.35));
+  border-radius:16px;
+  padding:12px;
+  margin-bottom:10px;
+}
+.popupTitle{
+  font-weight:950;
+  font-size:14px;
+}
+.popupBody{
+  margin-top:6px;
+  color:var(--text);
+  line-height:1.35;
+}
+.popupSub{
+  margin-top:6px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.35;
+}
+.popupActions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+
+.hand{
+  flex:1 1 auto;
+  overflow:auto;
+  min-height:0;
+  padding-right:2px;
+}
+.card{
+  margin:8px 0;
+  padding:12px;
+  border-radius:var(--radius2);
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.05);
+  cursor:pointer;
+  transition:transform .08s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease, opacity .2s ease, filter .2s ease;
+}
+.card:hover{box-shadow:var(--shadowHover); background:rgba(255,255,255,.07)}
+.card:active{transform:scale(.985)}
+.card b{font-weight:950}
+.desc{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.35}
+.meta{margin-top:10px; display:flex; gap:8px; flex-wrap:wrap}
+.tag{
+  font-size:12px;
+  padding:4px 10px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:var(--muted);
+}
+
+.card.selected{
+  border-color:rgba(59,130,246,.55);
+  box-shadow:0 0 0 1px rgba(59,130,246,.35), 0 18px 60px rgba(59,130,246,.10);
+}
+.card.disabled{
+  opacity:.45;
+  filter:saturate(.75);
+  cursor:not-allowed;
+}
+
+/* Enemy plan (below reactor stable) */
+.planLine{
+  margin-top:8px;
+  padding:8px 10px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.35;
+}
+.planLine b{color:var(--text)}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <div>
+    <h1>Mecha Hand</h1>
+    <div class="muted">Select cards until you run out of energy — then Play Selected. If you can’t play, End Turn.</div>
+    <div class="row">
+      <button class="btn primary" id="newBtn">New Game</button>
+      <button class="btn" id="rulesBtn">Rules</button>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="panel" id="playerPanel"></div>
+    <div class="panel" id="enemyPanel"></div>
+  </div>
+
+  <div class="panel handPanel">
+    <div class="handHeader">
+      <div class="handHeaderLeft">
+        <b>🃏 Your Hand</b>
+        <button class="btn primary" id="endTurnBtn" style="padding:10px 12px;border-radius:14px;">End Turn</button>
+      </div>
+      <span class="pill" id="handPill"></span>
+    </div>
+
+    <div class="popup" id="popup">
+      <div class="popupTitle" id="popupTitle"></div>
+      <div class="popupBody" id="popupBody"></div>
+      <div class="popupSub" id="popupSub"></div>
+      <div class="popupActions" id="popupActions"></div>
+    </div>
+
+    <div class="hand" id="hand"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+  const ceil=Math.ceil;
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}};
+  function haptic(kind="tap"){
+    if(!("vibrate" in navigator)) return;
+    try{
+      if(kind==="tap") navigator.vibrate(12);
+      else if(kind==="ok") navigator.vibrate([10,18,10]);
+      else if(kind==="warn") navigator.vibrate([35,25,35]);
+    }catch(_){}
+  }
+  function esc(s){return String(s).replace(/[&<>"']/g,m=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]))}
+  function deepClone(obj){ return JSON.parse(JSON.stringify(obj)); }
+
+  const PLAYER_MAX_HP = 30;
+  const PLAYER_ARMOR_CAP = 20;
+  const ENERGY_CAP = 6;
+
+  // Between-battle systems
+  const SERVICE_BAY_HEAL_RATIO = 0.35;   // heal 35% of missing HP
+  const SERVICE_BAY_ARMOR_RATIO = 0.70;  // restore 70% of missing armor (up to cap)
+  const SERVICE_BAY_HEAT_REDUCE = 3;     // reduce heat by 3
+
+  let endTurnLocked = false; // hides End Turn while “Round resolved”/Victory/Shop popups are up
+
+  function restCost(){ return 80 + (S.wins * 20); }
+  function salvageReward(){ return 100 + (S.wins * 20); }
+
+  const playerPanel = document.getElementById("playerPanel");
+  const enemyPanel  = document.getElementById("enemyPanel");
+  const handEl      = document.getElementById("hand");
+  const handPill    = document.getElementById("handPill");
+  const endTurnBtn  = document.getElementById("endTurnBtn");
+
+  const popup        = document.getElementById("popup");
+  const popupTitle   = document.getElementById("popupTitle");
+  const popupBody    = document.getElementById("popupBody");
+  const popupSub     = document.getElementById("popupSub");
+  const popupActions = document.getElementById("popupActions");
+
+  function renderEndTurnVisibility(){
+    const shouldShow = !S?.battleOver && (S?.selected?.length===0) && !endTurnLocked;
+    endTurnBtn.style.display = shouldShow ? "inline-flex" : "none";
+  }
+
+  function showPopup({title="", body="", sub="", actionsHTML="", lockEndTurn=false}){
+    popupTitle.textContent = title;
+    popupBody.innerHTML = body;
+    popupSub.textContent = sub;
+    popupActions.innerHTML = actionsHTML;
+    popup.style.display = "block";
+    endTurnLocked = !!lockEndTurn;
+    renderEndTurnVisibility();
+  }
+  function hidePopup(){
+    popup.style.display = "none";
+    popupTitle.textContent = "";
+    popupBody.innerHTML = "";
+    popupSub.textContent = "";
+    popupActions.innerHTML = "";
+    endTurnLocked = false;
+    renderEndTurnVisibility();
+  }
+
+  /* ====== Cards ====== */
+  const CARDS = [
+    card("Rail Shot","Deal 7 damage. +2 Heat.","⚔️ Attack • ⚡2 • 🔥+2",{cost:2, dmg:7, heat:+2}),
+    card("Burst Cannons","Deal 5 damage. If enemy has Armor, +3 damage. +1 Heat.","⚔️ Attack • ⚡2 • 🔥+1",{cost:2, dmg:5, bonusIfArmor:3, heat:+1}),
+    card("Vibro Blade","Deal 4 damage. If enemy is Overheated, +4 damage.","⚔️ Attack • ⚡1",{cost:1, dmg:4, bonusIfOverheat:4}),
+    card("Guard Plates","Gain 6 Armor. -1 Heat.","🛡️ Defense • ⚡2 • 🔥-1",{cost:2, armor:+6, heat:-1}),
+    card("Smoke Screen","Gain 4 Armor. Enemy next damage -3.","🛡️ Defense • ⚡2",{cost:2, armor:+4, damp:3}),
+    card("Coolant Flush","Reduce Heat by 4. Gain 1 Energy.","🧠 Utility • ⚡0 • 🔥-4",{cost:0, heat:-4, energy:+1}),
+    card("Overclock","Gain 3 Energy. +3 Heat.","🧠 Utility • ⚡0 • 🔥+3",{cost:0, energy:+3, heat:+3}),
+    card("Repair Drone","Heal 5. If Heat ≤ 2, heal +3.","🧠 Utility • ⚡2",{cost:2, heal:5, bonusHealIfCool:3}),
+    card("Plasma Lance","Deal 9 damage. +4 Heat.","⚔️ Attack • ⚡3 • 🔥+4",{cost:3, dmg:9, heat:+4}),
+  ];
+  function card(name, desc, meta, eff){ return { name, desc, meta, eff }; }
+  function cardType(c){
+    const e = c.eff || {};
+    if(typeof e.dmg==="number") return "attack";
+    if(typeof e.armor==="number" || typeof e.damp==="number") return "defense";
+    return "utility";
+  }
+
+  /* ====== Enemy plan labels ====== */
+  const ENEMY_PLAN_LABELS = {
+    ALL_OUT_ASSAULT: "All-Out Assault",
+    FORTIFY_POSITION: "Fortify Position",
+    MEASURED_ADVANCE: "Measured Advance",
+    SYSTEMS_CALIBRATION: "Systems Calibration",
+    OVERCHARGE_STRIKE: "Overcharge Strike",
+    EMERGENCY_RECOVERY: "Emergency Recovery",
+  };
+
+  function mech(maxHp=30){
+    return { hp:maxHp, maxHp, armor:0, energy:3, heat:0, overheated:false, meltdown:false };
+  }
+
+  function setOverheatFlags(){
+    S.player.overheated = S.player.heat >= 8;
+    S.enemy.overheated  = S.enemy.heat  >= 8;
+    S.player.meltdown   = S.player.heat >= 10;
+    S.enemy.meltdown    = S.enemy.heat  >= 10;
+  }
+
+  let S=null;
+
+  function buildDeck(){
+    const picks=[];
+    while(picks.length<24){
+      const base = CARDS[picks.length % CARDS.length];
+      picks.push({ ...base, _id: base.name+"-"+Math.random().toString(16).slice(2,6) });
+    }
+    S.deck = picks;
+    shuffle(S.deck);
+    S.discard = [];
+  }
+  function draw(n){
+    while(n-- > 0){
+      if(S.deck.length===0){
+        if(S.discard.length===0) break;
+        S.deck = S.discard.splice(0);
+        shuffle(S.deck);
+      }
+      S.hand.push(S.deck.shift());
+    }
+  }
+
+  function computeEnemyPlanId(){
+    const e=S.enemy, p=S.player;
+    if(e.hp<=Math.ceil(e.maxHp*0.33)) return "EMERGENCY_RECOVERY";
+    if(e.heat>=8) return "SYSTEMS_CALIBRATION";
+    if(p.hp<=Math.ceil(p.maxHp*0.33)) return "OVERCHARGE_STRIKE";
+    if(e.armor<=2 && e.hp>=Math.ceil(e.maxHp*0.6)) return "ALL_OUT_ASSAULT";
+    if(e.armor<=2 && e.hp< Math.ceil(e.maxHp*0.6)) return "MEASURED_ADVANCE";
+    if(e.armor>=6 || e.hp<=Math.ceil(e.maxHp*0.46)) return "FORTIFY_POSITION";
+    return "MEASURED_ADVANCE";
+  }
+
+  function startRound(){
+    S.hand=[];
+    S.selected=[];
+    S.dampToPlayer=0;
+    S.dampToEnemy=0;
+
+    const pPenalty = S.player.meltdown ? 1 : 0;
+    const ePenalty = S.enemy.meltdown  ? 1 : 0;
+
+    S.player.energy = clamp(S.player.energy + 2 - pPenalty, 0, ENERGY_CAP);
+    S.player.heat   = clamp(S.player.heat - 1, 0, 99);
+
+    S.enemy.energy  = clamp(S.enemy.energy + 2 - ePenalty, 0, ENERGY_CAP);
+    S.enemy.heat    = clamp(S.enemy.heat - 1, 0, 99);
+
+    draw(5);
+
+    S.enemyPlanId = computeEnemyPlanId();
+    S.enemyPlanLabel = ENEMY_PLAN_LABELS[S.enemyPlanId];
+
+    setOverheatFlags();
+  }
+
+  function selectedCost(){
+    return S.selected.map(i=>S.hand[i]).filter(Boolean).reduce((sum,c)=>sum+(c.eff.cost||0),0);
+  }
+  function remainingEnergy(){
+    return S.player.energy - selectedCost();
+  }
+  function wouldExceedEnergy(idx){
+    if(S.selected.includes(idx)) return false;
+    const c=S.hand[idx];
+    if(!c) return true;
+    return (selectedCost() + (c.eff.cost||0)) > S.player.energy;
+  }
+
+  function applyDamage(target, dmg){
+    const armorHit = Math.min(target.armor, dmg);
+    target.armor -= armorHit;
+    dmg -= armorHit;
+    const hpHit = Math.max(0, dmg);
+    if(hpHit>0) target.hp = clamp(target.hp - hpHit, 0, target.maxHp);
+    return { armorHit, hpHit };
+  }
+
+  function playCard(who, c){
+    const P = (who==="player") ? S.player : S.enemy;
+    const E = (who==="player") ? S.enemy  : S.player;
+    const eff = c.eff;
+
+    const cost = eff.cost||0;
+    if(P.energy < cost){
+      return `${who==="player"?"You":"Enemy"} tried ${c.name}, but lacked energy.`;
+    }
+    P.energy -= cost;
+
+    if(eff.energy) P.energy = clamp(P.energy + eff.energy, 0, 9);
+    if(eff.heat)   P.heat   = clamp(P.heat + eff.heat, 0, 99);
+    if(eff.armor)  P.armor  = clamp(P.armor + eff.armor, 0, 99);
+
+    if(eff.damp){
+      if(who==="player") S.dampToEnemy = eff.damp;
+      else S.dampToPlayer = eff.damp;
+      return `${who==="player"?"You":"Enemy"} used ${c.name} — next incoming damage is reduced.`;
+    }
+
+    if(eff.heal){
+      let heal = eff.heal;
+      if(eff.bonusHealIfCool && P.heat<=2) heal += eff.bonusHealIfCool;
+      const before=P.hp;
+      P.hp = clamp(P.hp + heal, 0, P.maxHp);
+      const gained=P.hp-before;
+      return `${who==="player"?"You":"Enemy"} used ${c.name} (+${gained} HP).`;
+    }
+
+    if(eff.dmg){
+      let dmg = eff.dmg;
+      if(eff.bonusIfArmor && E.armor>0) dmg += eff.bonusIfArmor;
+
+      setOverheatFlags();
+      if(eff.bonusIfOverheat && E.overheated) dmg += eff.bonusIfOverheat;
+      if(P.overheated) dmg = Math.max(0, dmg - 2);
+
+      if(who==="player" && S.dampToEnemy>0){ dmg=Math.max(0,dmg-S.dampToEnemy); S.dampToEnemy=0; }
+      if(who==="enemy" && S.dampToPlayer>0){ dmg=Math.max(0,dmg-S.dampToPlayer); S.dampToPlayer=0; }
+
+      const hit=applyDamage(E, dmg);
+      return `${who==="player"?"You":"Enemy"} used ${c.name} (−${hit.armorHit} armor, −${hit.hpHit} HP).`;
+    }
+
+    return `${who==="player"?"You":"Enemy"} used ${c.name}.`;
+  }
+
+  function applyCombo(first, second){
+    const t1 = cardType(first);
+    const comboNotes = [];
+    const secondEff = deepClone(second.eff);
+
+    if(t1==="attack" && cardType(second)==="attack"){
+      if(typeof secondEff.dmg==="number") secondEff.dmg += 2;
+      secondEff.heat = (secondEff.heat||0) + 2;
+      comboNotes.push("Combo: Attack→Attack (+2 dmg on next, +2 heat).");
+    }
+    if(t1==="defense" && cardType(second)==="attack"){
+      if(typeof secondEff.dmg==="number") secondEff.dmg += 3;
+      comboNotes.push("Combo: Defense→Attack (+3 dmg).");
+    }
+    if(t1==="utility" && cardType(second)==="attack"){
+      secondEff.cost = Math.max(0, (secondEff.cost||0) - 1);
+      comboNotes.push("Combo: Utility→Attack (attack costs -1 energy).");
+    }
+    if(t1==="attack" && cardType(second)==="defense"){
+      if(typeof secondEff.armor==="number") secondEff.armor += 2;
+      comboNotes.push("Combo: Attack→Defense (+2 armor).");
+    }
+    if(t1==="utility" && cardType(second)==="defense"){
+      secondEff.heat = (secondEff.heat||0) - 2;
+      comboNotes.push("Combo: Utility→Defense (-2 extra heat).");
+    }
+
+    return { secondCardMod: { ...second, eff: secondEff }, comboNotes };
+  }
+
+  /* ====== Enemy turn (plan-bound) ====== */
+  function enemyTurn(){
+    const temp=[];
+    for(let i=0;i<5;i++){
+      if(S.deck.length===0){
+        if(S.discard.length===0) break;
+        S.deck = S.discard.splice(0);
+        shuffle(S.deck);
+      }
+      temp.push(S.deck.shift());
+    }
+
+    function score(c){
+      const eff=c.eff;
+      let s=0;
+      if(eff.heal)  s += (S.enemy.hp<=Math.ceil(S.enemy.maxHp*0.4)? 14:6) + eff.heal;
+      if(eff.armor) s += 4 + eff.armor*0.7;
+      if(eff.dmg)   s += 7 + eff.dmg*0.95;
+      if(eff.energy) s += eff.energy*1.2;
+      if(eff.heat)  s -= Math.max(0, (S.enemy.heat+eff.heat)-7)*1.2;
+      return s;
+    }
+
+    const plan = S.enemyPlanId;
+    const typed = temp.map(c=>({ c, t: cardType(c), sc: score(c) }));
+
+    function best(pred){
+      const candidates = typed.filter(pred).sort((a,b)=>b.sc-a.sc);
+      return candidates.length ? candidates[0].c : null;
+    }
+    function removeFromPool(card){
+      const idx = typed.findIndex(x=>x.c===card);
+      if(idx>=0) typed.splice(idx,1);
+    }
+
+    let first=null, second=null;
+
+    if(plan==="ALL_OUT_ASSAULT"){
+      first = best(x=>x.t==="attack") || best(()=>true);
+      if(first) removeFromPool(first);
+      second = best(x=>x.t==="attack") || best(x=>x.t==="utility") || best(()=>true);
+    } else if(plan==="FORTIFY_POSITION"){
+      first = best(x=>x.t==="defense") || best(x=>x.t==="utility") || best(()=>true);
+      if(first) removeFromPool(first);
+      second = best(x=>x.t==="attack") || best(x=>x.t==="defense") || best(()=>true);
+    } else if(plan==="MEASURED_ADVANCE"){
+      first = best(x=>x.t==="attack") || best(()=>true);
+      if(first) removeFromPool(first);
+      second = best(x=>x.t!=="attack") || best(()=>true);
+    } else if(plan==="SYSTEMS_CALIBRATION"){
+      first = best(x=>x.t==="utility") || best(x=>x.t==="defense") || best(()=>true);
+      if(first) removeFromPool(first);
+      second = best(x=>x.t==="utility") || best(x=>x.t==="defense") || best(()=>true);
+    } else if(plan==="OVERCHARGE_STRIKE"){
+      first = best(x=>x.t==="attack") || best(()=>true);
+      if(first) removeFromPool(first);
+      second = best(x=>x.t==="attack") || best(x=>x.t==="utility") || best(()=>true);
+    } else if(plan==="EMERGENCY_RECOVERY"){
+      first = best(x=>x.c.eff.heal) || best(x=>x.t==="defense") || best(x=>x.t==="utility") || best(()=>true);
+      if(first) removeFromPool(first);
+      second = best(x=>x.c.eff.heal) || best(x=>x.t==="defense") || best(x=>x.t==="utility") || best(()=>true);
+    } else {
+      first = best(()=>true);
+      if(first) removeFromPool(first);
+      second = best(()=>true);
+    }
+
+    if(!first && temp.length) first=temp[0];
+    if(!second){
+      const remaining = temp.filter(c=>c!==first);
+      second = remaining.length ? remaining[0] : first;
+    }
+
+    const chosen = [first, second].filter(Boolean);
+    const chosenSet = new Set(chosen);
+    temp.forEach(c=>{ if(!chosenSet.has(c)) S.discard.push(c); });
+
+    const combo = applyCombo(chosen[0], chosen[1]);
+    const lines=[];
+    lines.push(playCard("enemy", chosen[0]));
+    lines.push(playCard("enemy", combo.secondCardMod));
+
+    S.discard.push(chosen[0], chosen[1]);
+
+    return {
+      chosenNames: chosen.map(c=>esc(c.name)).join(" + "),
+      comboNotes: combo.comboNotes,
+      lines
+    };
+  }
+
+  /* ====== Between-battle: Service Bay, Victory Patch, Shop/Rest ====== */
+  function applyServiceBay(){
+    const p = S.player;
+
+    const missingHp = Math.max(0, p.maxHp - p.hp);
+    const healAmt = ceil(missingHp * SERVICE_BAY_HEAL_RATIO);
+    p.hp = clamp(p.hp + healAmt, 0, p.maxHp);
+
+    const missingArmor = Math.max(0, PLAYER_ARMOR_CAP - p.armor);
+    const armorAmt = ceil(missingArmor * SERVICE_BAY_ARMOR_RATIO);
+    p.armor = clamp(p.armor + armorAmt, 0, PLAYER_ARMOR_CAP);
+
+    p.heat = clamp(p.heat - SERVICE_BAY_HEAT_REDUCE, 0, 99);
+
+    setOverheatFlags();
+    return { healAmt, armorAmt, heatReduced: SERVICE_BAY_HEAT_REDUCE };
+  }
+
+  function victoryPatchChoice(choice){
+    const p = S.player;
+    let msg = "";
+    if(choice==="HP3"){
+      const before = p.hp;
+      p.hp = clamp(p.hp + 3, 0, p.maxHp);
+      msg = `Victory Patch: +${p.hp-before} HP.`;
+    }else if(choice==="HP2_ARM1"){
+      const beforeHp = p.hp;
+      const beforeArmor = p.armor;
+      p.hp = clamp(p.hp + 2, 0, p.maxHp);
+      p.armor = clamp(p.armor + 1, 0, PLAYER_ARMOR_CAP);
+      msg = `Victory Patch: +${p.hp-beforeHp} HP, +${p.armor-beforeArmor} Armor.`;
+    }else{
+      const beforeHp = p.hp;
+      const beforeHeat = p.heat;
+      p.hp = clamp(p.hp + 2, 0, p.maxHp);
+      p.heat = clamp(p.heat - 2, 0, 99);
+      msg = `Victory Patch: +${p.hp-beforeHp} HP, −${beforeHeat-p.heat} Heat.`;
+    }
+    setOverheatFlags();
+    return msg;
+  }
+
+  function buildShopBody(extra=""){
+    const p=S.player;
+    const cost = restCost();
+    return `
+      ${extra ? `<div style="margin-bottom:10px;color:var(--pink)"><b>${esc(extra)}</b></div>` : ""}
+      <b>Salvage:</b> ₡ ${S.credits}<br><br>
+      <b>Rest (optional)</b><br>
+      Cost: <b>₡ ${cost}</b><br>
+      Effect: <b>+8 HP</b> (up to max), and <b>−2 Heat</b>.<br><br>
+      <b>Continue</b><br>
+      Start the next battle when ready.
+    `;
+  }
+
+  function applyRest(){
+    const cost = restCost();
+    if(S.credits < cost) return { ok:false, reason:"Not enough salvage." };
+    const p = S.player;
+    S.credits -= cost;
+
+    const beforeHp = p.hp;
+    const beforeHeat = p.heat;
+
+    p.hp = clamp(p.hp + 8, 0, p.maxHp);
+    p.heat = clamp(p.heat - 2, 0, 99);
+
+    setOverheatFlags();
+    return { ok:true, gainedHp: p.hp-beforeHp, reducedHeat: beforeHeat-p.heat, cost };
+  }
+
+  function openShop(extraText=""){
+    showPopup({
+      title:"Shop",
+      body: buildShopBody(extraText),
+      sub:"Rest is optional. Continue to the next enemy.",
+      actionsHTML: `
+        <button class="btn ghost" onclick="shopRest()">Rest (₡ ${restCost()})</button>
+        <button class="btn primary" onclick="nextEnemy()">Continue</button>
+      `,
+      lockEndTurn:true
+    });
+  }
+
+  function shopRest(){
+    haptic("ok");
+    const r = applyRest();
+    if(!r.ok){
+      haptic("warn");
+      openShop(r.reason);
+      render();
+      return;
+    }
+    openShop(`Rest complete: +${r.gainedHp} HP, −${r.reducedHeat} Heat (₡ ${r.cost}).`);
+    render();
+  }
+
+  function nextEnemy(){
+    haptic("tap");
+    hidePopup();
+
+    S.battleOver = false;
+
+    const nextMaxHp = 30 + (S.wins * 3);
+    S.enemy = mech(nextMaxHp);
+    S.enemy.energy = 3;
+    S.enemy.heat = 0;
+    S.enemy.armor = 0;
+
+    buildDeck();
+    startRound();
+    render();
+  }
+
+  function victoryFlow(){
+    // IMPORTANT: wins already incremented before calling this
+    const reward = salvageReward();
+    S.credits += reward;
+
+    const svc = applyServiceBay();
+
+    showPopup({
+      title:"Victory",
+      body:
+        `You won the battle.<br><br>
+         <b>Salvage gained:</b> ₡ ${reward}<br><br>
+         <b>Service Bay (free):</b><br>
+         +${svc.healAmt} HP, +${svc.armorAmt} Armor, −${svc.heatReduced} Heat<br><br>
+         <b>Choose your Victory Patch:</b>`,
+      sub:"After choosing, the Shop opens (Rest optional).",
+      actionsHTML: `
+        <button class="btn ghost" onclick="pickPatch('HP3')">Patch: +3 HP</button>
+        <button class="btn ghost" onclick="pickPatch('HP2_ARM1')">Patch: +2 HP +1 Armor</button>
+        <button class="btn ghost" onclick="pickPatch('HP2_HEAT2')">Patch: +2 HP −2 Heat</button>
+      `,
+      lockEndTurn:true
+    });
+
+    render();
+  }
+
+  function pickPatch(choice){
+    haptic("ok");
+    const msg = victoryPatchChoice(choice);
+    render();
+    openShop(msg);
+  }
+
+  function defeatFlow(){
+    showPopup({
+      title:"Defeat",
+      body:"Your mech fails and the battlefield goes dark.",
+      sub:"Start a new run?",
+      actionsHTML:`<button class="btn primary" onclick="newGame()">New Game</button>`,
+      lockEndTurn:true
+    });
+  }
+
+  function drawFlow(){
+    showPopup({
+      title:"Draw",
+      body:"Both mechs collapse at the same time.",
+      sub:"Start a new run?",
+      actionsHTML:`<button class="btn primary" onclick="newGame()">New Game</button>`,
+      lockEndTurn:true
+    });
+  }
+
+  /* ====== UI render ====== */
+  function barHtml(label, value, max, color){
+    const pct = max===0 ? 0 : (value/max)*100;
+    return `
+      <div class="bar">
+        <div class="barTop"><span>${label}</span><span>${value} / ${max}</span></div>
+        <div class="track"><div class="fill" style="width:${pct}%;background:${color}"></div></div>
+      </div>
+    `;
+  }
+
+  function renderSide(title, mech, isEnemy=false){
+    const hpColor = (mech.hp<=Math.ceil(mech.maxHp*0.33)) ? "var(--red)" : (mech.hp<=Math.ceil(mech.maxHp*0.6) ? "var(--amber)" : "var(--green)");
+    const heatColor = (mech.heat>=10) ? "var(--red)" : (mech.heat>=8 ? "var(--amber)" : "var(--pink)");
+    const heatMsg =
+      mech.heat>=10 ? "⚠️ Meltdown: end-of-round −3 HP, next round −1 energy." :
+      mech.heat>=8  ? "⚠️ Overheated: attacks deal −2 damage." :
+                      "✅ Reactor stable.";
+
+    const planHtml = isEnemy
+      ? `<div class="planLine"><b>Plan:</b> ${esc(S.enemyPlanLabel)}</div>`
+      : "";
+
+    const extraLine = !isEnemy
+      ? `<div class="muted" style="margin-top:10px">Salvage: <b>₡ ${S.credits}</b> • Wins: <b>${S.wins}</b></div>`
+      : "";
+
+    return `
+      <div class="sideTitle"><b>${esc(title)}</b></div>
+      <div class="bars">
+        ${barHtml("HP", mech.hp, mech.maxHp, hpColor)}
+        ${barHtml("Armor", mech.armor, PLAYER_ARMOR_CAP, "var(--blue)")}
+        ${barHtml("Energy", mech.energy, ENERGY_CAP, "var(--amber)")}
+        ${barHtml("Heat", mech.heat, 10, heatColor)}
+      </div>
+      <div class="muted" style="margin-top:10px">${heatMsg}</div>
+      ${planHtml}
+      ${extraLine}
+    `;
+  }
+
+  function render(){
+    setOverheatFlags();
+
+    playerPanel.innerHTML = renderSide("🧑 Player", S.player, false);
+    enemyPanel.innerHTML  = renderSide("🤖 Enemy",  S.enemy,  true);
+
+    const cost = selectedCost();
+    const rem = remainingEnergy();
+    const remClass = rem >= 2 ? "ok" : (rem >= 0 ? "warn" : "bad");
+
+    const selectedNames = S.selected.map(i=>S.hand[i]).filter(Boolean).map(c=>c.name);
+    const chain = selectedNames.length ? selectedNames.map(esc).join(" → ") : "None";
+
+    handPill.innerHTML =
+      `<strong>Energy</strong>: ${S.player.energy} • <strong>Selected</strong>: ${cost} • <strong class="${remClass}">Rem.</strong>: ${rem}`;
+
+    renderEndTurnVisibility();
+
+    if(!S.battleOver){
+      if(S.selected.length===0){
+        showPopup({
+          title:"No cards selected",
+          body:`<b>Chain:</b> ${chain}<br><b>Cost:</b> ${cost} / ${S.player.energy}`,
+          sub:"Select a card, or End Turn to skip your actions.",
+          actionsHTML:`<button class="btn primary" onclick="endTurn()">End Turn</button>`,
+          lockEndTurn:false
+        });
+      }else{
+        showPopup({
+          title:"Your selection",
+          body:`<b>Chain:</b> ${chain}<br><b>Cost:</b> ${cost} / ${S.player.energy}`,
+          sub:"Tap selected cards again to unselect. When ready, play your chain.",
+          actionsHTML:`
+            <button class="btn ghost" onclick="clearSelection()">Clear</button>
+            <button class="btn primary" onclick="playSelected()">Play Selected</button>
+          `,
+          lockEndTurn:false
+        });
+      }
+    }
+
+    handEl.innerHTML = S.hand.map((c,idx)=>{
+      const selected = S.selected.includes(idx);
+      const disabled = S.battleOver || (!selected && wouldExceedEnergy(idx));
+      const t = cardType(c);
+      const tLabel = t==="attack" ? "Attack" : (t==="defense" ? "Defense" : "Utility");
+
+      return `
+        <div class="card ${selected ? "selected" : ""} ${disabled ? "disabled" : ""}"
+             onclick="selectCard(${idx})"
+             aria-disabled="${disabled ? "true" : "false"}">
+          <b>${selected ? "✅ " : ""}${esc(c.name)}</b>
+          <div class="desc">${esc(c.desc)}</div>
+          <div class="meta">
+            <span class="tag">${esc(c.meta)}</span>
+            <span class="tag">Type: ${tLabel}</span>
+            <span class="tag">⚡ Cost ${c.eff.cost||0}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function selectCard(idx){
+    if(S.battleOver) { haptic("warn"); return; }
+    haptic("tap");
+
+    const pos = S.selected.indexOf(idx);
+    if(pos>=0){
+      S.selected.splice(pos,1);
+      render();
+      return;
+    }
+
+    if(wouldExceedEnergy(idx)){
+      haptic("warn");
+      const c=S.hand[idx];
+      const costNow=selectedCost();
+      const cCost=c?.eff?.cost||0;
+      showPopup({
+        title:"Not enough energy",
+        body:`You have <b>${S.player.energy}</b> energy.<br>
+              Selected cost: <b>${costNow}</b>.<br>
+              <b>${esc(c?.name || "That card")}</b> costs <b>${cCost}</b>, which would exceed your energy.`,
+        sub:"You can End Turn if you can’t play anything.",
+        actionsHTML:`<button class="btn primary" onclick="endTurn()">End Turn</button>`,
+        lockEndTurn:false
+      });
+      return;
+    }
+
+    S.selected.push(idx);
+    render();
+  }
+
+  function clearSelection(){
+    if(S.battleOver) return;
+    haptic("tap");
+    S.selected=[];
+    render();
+  }
+
+  /* ====== IMPORTANT FIX: battle-end handling happens BEFORE any Round Resolved popup ====== */
+  function handleBattleEndIfAny(extraLines=[]) {
+    if(S.player.hp<=0 && S.enemy.hp<=0){
+      S.battleOver = true;
+      render();
+      drawFlow();
+      return true;
+    }
+    if(S.enemy.hp<=0 && S.player.hp>0){
+      S.battleOver = true;
+      S.wins += 1;
+      render();
+      victoryFlow();
+      return true;
+    }
+    if(S.player.hp<=0 && S.enemy.hp>0){
+      S.battleOver = true;
+      render();
+      defeatFlow();
+      return true;
+    }
+    return false;
+  }
+
+  function resolveTurn({allowZero=false}={}){
+    if(S.battleOver) return;
+
+    const chosen = S.selected.map(i=>S.hand[i]).filter(Boolean);
+    if(!allowZero && chosen.length===0){
+      haptic("warn");
+      showPopup({
+        title:"No cards selected",
+        body:"Select at least 1 card before playing.",
+        sub:"Or End Turn to skip your actions.",
+        actionsHTML:`<button class="btn primary" onclick="endTurn()">End Turn</button>`,
+        lockEndTurn:false
+      });
+      return;
+    }
+
+    haptic(chosen.length ? "ok" : "tap");
+
+    const unplayed = S.hand.filter((_,i)=>!S.selected.includes(i));
+
+    const pLines=[];
+    const comboNotesAll=[];
+
+    if(chosen.length===0){
+      pLines.push("You ended your turn without playing a card.");
+    }else{
+      for(let i=0;i<chosen.length;i++){
+        if(i===0){
+          pLines.push(playCard("player", chosen[i]));
+        }else{
+          const combo = applyCombo(chosen[i-1], chosen[i]);
+          comboNotesAll.push(...combo.comboNotes);
+          pLines.push(playCard("player", combo.secondCardMod));
+        }
+      }
+      chosen.forEach(c=>S.discard.push(c));
+    }
+
+    unplayed.forEach(c=>S.discard.push(c));
+
+    const enemyResult = enemyTurn();
+
+    setOverheatFlags();
+    const extra=[];
+    if(S.player.meltdown){ S.player.hp=clamp(S.player.hp-3,0,S.player.maxHp); extra.push("⚠️ Meltdown: your reactor spikes (−3 HP)."); }
+    if(S.enemy.meltdown){ S.enemy.hp=clamp(S.enemy.hp-3,0,S.enemy.maxHp); extra.push("⚠️ Enemy meltdown (−3 HP)."); }
+
+    // ✅ FIX: If battle ended, DO NOT show Round Resolved. Go straight to Victory/Defeat/Draw pipeline.
+    if(handleBattleEndIfAny(extra)) return;
+
+    // Otherwise continue normally
+    const playedNames = chosen.length ? chosen.map(c=>esc(c.name)).join(" → ") : "None";
+    const comboText = comboNotesAll.length
+      ? `<br><br><b>Combos triggered:</b><br>${[...new Set(comboNotesAll)].map(esc).join("<br>")}`
+      : (chosen.length ? `<br><br><b>No combos</b> (try mixing types in order).` : "");
+
+    const enemyComboText = enemyResult.comboNotes.length
+      ? `<br><br><b>Enemy combo:</b><br>${enemyResult.comboNotes.map(esc).join("<br>")}`
+      : "";
+
+    S.hand=[];
+    S.selected=[];
+    S.round++;
+
+    startRound();
+    render();
+
+    showPopup({
+      title:"Round resolved",
+      body:
+        `<b>You played:</b> ${playedNames}<br>`+
+        `${pLines.map(esc).join("<br>")}`+
+        comboText+
+        `<br><br><b>Enemy plan:</b> ${esc(S.enemyPlanLabel)}<br>`+
+        `<b>Enemy played:</b> ${enemyResult.chosenNames}<br>`+
+        `${enemyResult.lines.map(esc).join("<br>")}`+
+        enemyComboText+
+        (extra.length?`<br><br><span style="color:var(--pink)">${extra.map(esc).join("<br>")}</span>`:""),
+      sub:"Select cards for the next round.",
+      actionsHTML:`<button class="btn primary" onclick="hidePopup()">OK</button>`,
+      lockEndTurn:true
+    });
+  }
+
+  function playSelected(){ resolveTurn({allowZero:false}); }
+  function endTurn(){ resolveTurn({allowZero:true}); }
+
+  function newGame(){
+    S={
+      round:1,
+      wins:0,
+      credits:0,
+      battleOver:false,
+      player:mech(PLAYER_MAX_HP),
+      enemy:mech(30),
+      deck:[],
+      discard:[],
+      hand:[],
+      selected:[],
+      dampToPlayer:0,
+      dampToEnemy:0,
+      enemyPlanId:"MEASURED_ADVANCE",
+      enemyPlanLabel:ENEMY_PLAN_LABELS.MEASURED_ADVANCE
+    };
+
+    endTurnLocked = false;
+
+    buildDeck();
+    startRound();
+    render();
+
+    showPopup({
+      title:"Welcome",
+      body:
+        `Select cards (energy-limited), then hit <b>Play Selected</b>.<br>
+         If you can't afford any card, press <b>End Turn</b>.`,
+      sub:"OK to continue.",
+      actionsHTML:`<button class="btn primary" onclick="hidePopup()">OK</button>`,
+      lockEndTurn:true
+    });
+  }
+
+  document.getElementById("newBtn").addEventListener("click", ()=>{ haptic("ok"); newGame(); });
+  endTurnBtn.addEventListener("click", ()=>{ if(endTurnLocked) return; haptic("tap"); endTurn(); });
+
+  document.getElementById("rulesBtn").addEventListener("click", ()=>{
+    haptic("tap");
+    showPopup({
+      title:"Rules",
+      body: `
+<b>Round Flow</b><br>
+Select any number of cards (energy-limited) → <b>Play Selected</b> → enemy plays 2 → round resolves.<br>
+If you select <b>0 cards</b>, you can use <b>End Turn</b> to skip your actions.<br><br>
+
+<b>Energy</b><br>
+Energy refills at start of each round: +2 energy (max ${ENERGY_CAP}). If you were in Meltdown, you refill 1 less that round.<br><br>
+
+<b>Combos (apply between each pair in your chain)</b><br>
+• Attack→Attack: next +2 dmg, +2 heat<br>
+• Defense→Attack: next +3 dmg<br>
+• Utility→Attack: next attack costs -1 energy<br>
+• Attack→Defense: next defense +2 armor<br>
+• Utility→Defense: next defense also -2 heat<br><br>
+
+<b>Heat</b><br>
+8+ Overheated: attacks deal −2 damage<br>
+10+ Meltdown: end-of-round −3 HP + next round −1 energy<br><br>
+
+<b>Enemy plan</b><br>
+Shown under their Reactor status. It hints at behavior, not exact cards.<br><br>
+
+<b>After a Win</b><br>
+<b>Salvage gained</b> → <b>Service Bay (free recovery)</b> → <b>Victory Patch</b> → <b>Shop</b> (Rest optional) → Continue.<br>`,
+      sub:"OK to continue.",
+      actionsHTML:`<button class="btn primary" onclick="hidePopup()">OK</button>`,
+      lockEndTurn:true
+    });
+  });
+
+  window.selectCard = selectCard;
+  window.clearSelection = clearSelection;
+  window.playSelected = playSelected;
+  window.endTurn = endTurn;
+  window.hidePopup = hidePopup;
+  window.newGame = newGame;
+  window.shopRest = shopRest;
+  window.nextEnemy = nextEnemy;
+  window.pickPatch = pickPatch;
+
+  newGame();
+})();
+</script>
+</body>
+</html>
